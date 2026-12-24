@@ -37,7 +37,7 @@ class RpPalette {
     badInk: Color(0xFFB7392C), blueInk: Color(0xFF276BB0), fire: Color(0xFFA9520A),
     onPrimary: Color(0xFFFFFFFF), onOk: Color(0xFFFFFFFF), onGold: Color(0xFF17253E), btnA: Color(0xFF5041D5), btnB: Color(0xFF6354EA),
     skyTop: Color(0xFF6EC6E6), skyBottom: Color(0xFFE3F5F2), hillA: Color(0xFF2E9B8E), hillB: Color(0xFF1E7F78), ground: Color(0xFF176C66),
-    secondary: Color(0xFF6253EE), chart: [Color(0xFF5346D8), Color(0xFF7357E8), Color(0xFFC99A2E), Color(0xFF2F7FD1), Color(0xFFD04A3C), Color(0xFF108777)],
+    secondary: Color(0xFF6253EE), chart: [Color(0xFF5346D8), Color(0xFF7357E8), Color(0xFFB1740C), Color(0xFF2F7FD1), Color(0xFFD04A3C), Color(0xFF108777)],
   );
 
   static const dark = RpPalette(

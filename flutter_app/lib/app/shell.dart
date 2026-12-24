@@ -175,7 +175,7 @@ class GlassNav extends StatelessWidget {
             child: AnimatedContainer(
               duration: RpMotion.base,
               curve: RpMotion.ease,
-              margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+              margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
               alignment: Alignment.center,
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 AnimatedContainer(
@@ -186,7 +186,7 @@ class GlassNav extends StatelessWidget {
                   child: Icon(icon, size: 22, color: on ? p.primary : p.muted),
                 ),
                 const SizedBox(height: 2),
-                Text(label, style: rpText(RpType.caption, weight: 700, color: on ? p.primary : p.muted, height: 1.2)),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: rpText(RpType.caption, weight: 700, color: on ? p.primary : p.muted, height: 1.2))),
               ]),
             ),
           ),
