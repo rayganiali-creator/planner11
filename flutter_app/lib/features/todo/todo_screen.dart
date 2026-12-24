@@ -189,13 +189,12 @@ class _TodoCard extends StatelessWidget {
                 child: Center(
                   child: AnimatedContainer(
                     duration: RpMotion.base,
-                    width: 26, height: 26,
+                    width: 34, height: 34,
                     decoration: BoxDecoration(
-                      color: done ? p.ok : p.surface,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: done ? p.ok : p.muted.withValues(alpha: .5), width: 1.6),
+                      color: done ? p.okSoft : p.surface2,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: done ? Icon(Icons.check_rounded, color: p.onOk, size: 19) : null,
+                    child: Icon(done ? LucideIcons.circleCheck : LucideIcons.circle, size: 22, color: done ? p.okInk : p.muted),
                   ),
                 ),
               ),
