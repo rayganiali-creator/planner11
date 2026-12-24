@@ -1,3 +1,4 @@
+import 'package:routine_planner/core/progress/achievements.dart' show badgeCategories, achievementCatalog;
 // سیستمِ پیشرفتِ جدید در برنامه: اتصال به عملیات، پروفایل، صفحه‌ی پیشرفت، مجموعه‌ی نشان‌ها، انیمیشن‌ها، Free/Pro، Backup.
 import 'dart:convert';
 import 'dart:io';
@@ -52,26 +53,6 @@ Future<void> drain(WidgetTester tester) async {
 String iso(int ago) => base.subtract(Duration(days: ago)).toIso8601String().substring(0, 10);
 
 String addHabit(AppActions a, String name) => a.saveHabit(HabitForm(a.todayISO)..name = name)!;
-
-Future<void> tapT(WidgetTester tester, String text) async {
-  final any = find.text(text);
-  if (any.evaluate().isEmpty) await tester.scrollUntilVisible(any, 300, scrollable: find.byType(Scrollable).first);
-  final f = any.first;
-  await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
-  await tester.pump(const Duration(milliseconds: 150));
-  final w = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-  for (int i = 0; i < 4 && (tester.getCenter(f).dx < 8 || tester.getCenter(f).dx > w - 8); i++) {
-    // ردیفِ افقیِ چیپ‌ها: به سمتِ مورد بکش
-    final rows = find.ancestor(of: f, matching: find.byType(SingleChildScrollView));
-    if (rows.evaluate().isEmpty) break;
-    final row = rows.first;
-    await tester.drag(row, Offset(tester.getCenter(f).dx < 8 ? 160 : -160, 0));
-    await tester.pump(const Duration(milliseconds: 200));
-  }
-  final chip = find.ancestor(of: f, matching: find.byType(ChoiceChip));
-  await tester.tap(chip.evaluate().isNotEmpty ? chip.first : f);
-  await tester.pump(const Duration(milliseconds: 350));
-}
 
 Future<void> vis(WidgetTester tester, Finder f) async {
   if (f.evaluate().isNotEmpty) return;
@@ -298,7 +279,7 @@ void main() {
       await drain(tester);
     });
 
-    testWidgets('مجموعه‌ی نشان‌ها: شمارنده، فیلترِ دسته، جزئیات، پیشرفت، ویژه کردن؛ فیلترِ پیشرفته برای همه آزاد است', (tester) async {
+    testWidgets('مجموعه‌ی نشان‌ها: دسته‌بندی بدون فیلتر، پیشرفت، جزئیات و ویژه کردن', (tester) async {
       final (store, a, _) = await boot(tester, view: AppView.badges, prep: (s, a) {
         final hid = addHabit(a, 'ورزش');
         (s.state['habits'] as List).single['createdAt'] = iso(20);
@@ -307,20 +288,14 @@ void main() {
       expect(find.byKey(const ValueKey('badge-count')), findsOneWidget);
       expect(find.byKey(const ValueKey('badge-grid')), findsOneWidget);
       expect(find.byKey(const ValueKey('badge-first_habit')), findsOneWidget);
-      // فیلترِ دسته
-      await tapT(tester, 'تمرکز');
-      expect(find.byKey(const ValueKey('badge-first_habit')), findsNothing);
+      expect(find.byType(ChoiceChip), findsNothing);
+      for (final cat in badgeCategories) {
+        expect(find.byKey(ValueKey('group-${cat.id}')), findsOneWidget);
+      }
       expect(find.byKey(const ValueKey('badge-focus_1')), findsOneWidget);
-      await tapT(tester, 'همه');
-      // فیلترِ پیشرفته برای Free هم کار می‌کند (قفل نیست): فقط بازشده‌ها
-      await tapT(tester, 'بازشده');
-      expect(find.byKey(const ValueKey('badge-focus_1')), findsNothing);
-      expect(find.byKey(const ValueKey('badge-first_habit')), findsOneWidget);
-      final allChip = find.widgetWithText(ChoiceChip, 'همه').last; // «همه»ی ردیفِ فیلترِ پیشرفته
-      await Scrollable.ensureVisible(tester.element(allChip), alignment: 0.5);
-      await tester.tap(allChip);
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byKey(const ValueKey('badge-focus_1')), findsOneWidget);
+      for (final badge in achievementCatalog) {
+        expect(find.byKey(ValueKey('badge-${badge.id}')), findsOneWidget);
+      }
       // جزئیات: نزدیک به باز شدن (۵ از ۷)
       await vis(tester, find.byKey(const ValueKey('badge-cons_7')));
       await Scrollable.ensureVisible(tester.element(find.byKey(const ValueKey('badge-cons_7'))), alignment: 0.5);
@@ -342,10 +317,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(progressOf(store.state)['featured'], ['first_habit']);
       await drain(tester);
-      // پرو: فیلترِ پیشرفته کار می‌کند
-      final (_, _, _) = await boot(tester, view: AppView.badges, pro: true);
-      await tapT(tester, 'بازشده');
-      expect(find.byKey(const ValueKey('badge-focus_1')), findsNothing);
+      await boot(tester, view: AppView.badges, pro: true);
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byKey(const ValueKey('badge-focus_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('badge-first_habit')), findsOneWidget);
       await drain(tester);
     });
 

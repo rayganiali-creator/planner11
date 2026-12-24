@@ -101,7 +101,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           context.tr('${context.n(stats.success)} از ${context.n(stats.total)} عادت انجام شد', '${stats.success} of ${stats.total} habits done'),
                       style: rpText(RpType.titleL, weight: 800, color: Colors.white),
                     ),
-                    if (next != null) ...[
+                    if (next != null && MediaQuery.sizeOf(context).height >= 760) ...[
                       const SizedBox(height: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
