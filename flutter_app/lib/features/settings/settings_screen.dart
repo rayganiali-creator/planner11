@@ -167,8 +167,8 @@ class SettingsScreen extends StatelessWidget {
 }
 
 class AppVersion {
-  static const name = '2.6.13'; // باید با pubspec.yaml یکی باشد (تست می‌کند)
-  static const code = 138;
+  static const name = '2.6.14'; // باید با pubspec.yaml یکی باشد (تست می‌کند)
+  static const code = 139;
 }
 
 /// ردیفِ رنگ‌های آماده (بدون انتخابگرِ آزادِ رنگ)
