@@ -131,7 +131,7 @@ class _HabitCardState extends State<_HabitCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: RpSpace.s3),
       child: AppCard(
-        padding: const EdgeInsets.fromLTRB(RpSpace.s4, RpSpace.s3, RpSpace.s2, RpSpace.s3),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             if ((st['habits'] as List).length > 1)
@@ -234,7 +234,7 @@ class _BinaryBtn extends StatelessWidget {
         child: AnimatedContainer(
           duration: RpMotion.fast,
           height: 42,
-          decoration: BoxDecoration(color: on ? color : soft, borderRadius: BorderRadius.circular(RpRadius.sm)),
+          decoration: BoxDecoration(color: on ? color : soft, border: Border.all(color: color.withValues(alpha: .18)), borderRadius: BorderRadius.circular(RpRadius.md)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, size: 18, color: on ? Colors.white : color),
             const SizedBox(width: 6),

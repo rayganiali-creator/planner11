@@ -64,28 +64,52 @@ class _DashboardScreenState extends State<DashboardScreen> {
       children: [
         _Header(text: clockText(_now, fa: fa, jalali: isJalali(st))),
         const SizedBox(height: RpSpace.s4),
-        const ProfileCard(),
-        const SizedBox(height: RpSpace.s4),
-        AppCard(
-          child: Row(children: [
-            RpRing(
-              value: pct,
-              size: 72,
-              center: Text(context.n('${(pct * 100).round()}%'), style: rpText(RpType.label, weight: 800, color: p.text)),
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [
+                Color.lerp(p.primary, const Color(0xFF4434BE), .55)!,
+                Color.lerp(p.btnA, const Color(0xFF302588), .75)!,
+              ],
             ),
-            const SizedBox(width: RpSpace.s4),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(context.tr('پیشرفت امروز', "Today's progress"), style: rpText(RpType.bodyL, weight: 800, color: p.text)),
-                const SizedBox(height: 4),
-                Text(
-                  context.tr('${context.n(stats.success)} از ${context.n(stats.total)} عادت انجام شد', '${stats.success} of ${stats.total} habits done'),
-                  style: rpText(RpType.body, weight: 500, color: p.muted),
+          ),
+          child: CustomPaint(
+            painter: const _DawnLandscape(),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 46),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(context.tr('پیشرفت امروز', "Today's progress"), style: rpText(RpType.body, weight: 600, color: Colors.white)),
+                    const SizedBox(height: 6),
+                    Text(
+                      context.tr('${context.n(stats.success)} از ${context.n(stats.total)} عادت انجام شد', '${stats.success} of ${stats.total} habits done'),
+                      style: rpText(RpType.title, weight: 800, color: Colors.white),
+                    ),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: pct),
+                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : RpMotion.slow,
+                  curve: RpMotion.ease,
+                  builder: (context, value, child) => RpRing(
+                    value: value,
+                    size: 88,
+                    color: const Color(0xFF8BFFE0),
+                    track: Colors.white24,
+                    center: FittedBox(child: Text(context.n('${(pct * 100).round()}%'), style: rpText(RpType.title, weight: 800, color: Colors.white))),
+                  ),
                 ),
               ]),
             ),
-          ]),
+          ),
         ),
+        const SizedBox(height: RpSpace.s4),
+        const ProfileCard(),
         const SizedBox(height: RpSpace.s3),
         _HabitsProgress(state: st, now: now),
         const SizedBox(height: RpSpace.s3),
@@ -112,8 +136,10 @@ class _Header extends StatelessWidget {
           Text(text, style: rpText(RpType.label, weight: 500, color: p.muted)),
         ]),
       ),
-      const HelpButton('home'),
+      DecoratedBox(decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(15)), child: const HelpButton('home')),
+      const SizedBox(width: 8),
       IconButton(
+        style: IconButton.styleFrom(backgroundColor: p.surface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
         tooltip: context.tr('تم', 'Theme'),
         onPressed: () {
           store.state['theme'] = dark ? 'light' : 'dark';
@@ -258,4 +284,38 @@ class _SmartTeaser extends StatelessWidget {
       ]),
     );
   }
+}
+
+class _DawnLandscape extends CustomPainter {
+  const _DawnLandscape();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(0, size.height - 46);
+    final paint = Paint()..color = const Color(0xFFFFD6A3);
+    canvas.drawCircle(Offset(size.width * .46, 19), 14, paint);
+    canvas.scale(size.width / 360, 1);
+    void ridge(Color color, Path path) {
+      path.lineTo(360, 46);
+      path.lineTo(0, 46);
+      path.close();
+      canvas.drawPath(path, paint..color = color);
+    }
+    ridge(const Color(0xFFA495FA), Path()
+      ..moveTo(0, 14)..lineTo(50, 2)..lineTo(114, 25)..lineTo(145, 13)
+      ..lineTo(194, 29)..lineTo(250, 4)..lineTo(360, 25));
+    ridge(const Color(0xFF705DEA), Path()
+      ..moveTo(0, 27)..lineTo(82, 14)..lineTo(130, 31)
+      ..lineTo(182, 17)..lineTo(251, 32)..lineTo(360, 8));
+    ridge(const Color(0xFF4636BC), Path()
+      ..moveTo(0, 12)..quadraticBezierTo(96, 43, 180, 28)
+      ..quadraticBezierTo(248, 9, 360, 31));
+    ridge(const Color(0xFF292085), Path()
+      ..moveTo(0, 28)..quadraticBezierTo(170, 64, 360, 18));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_DawnLandscape oldDelegate) => false;
 }

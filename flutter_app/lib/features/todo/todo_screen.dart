@@ -176,13 +176,29 @@ class _TodoCard extends StatelessWidget {
     final subs = ((t['subtasks'] as List?) ?? const []).cast<Map>();
     final rep = todoRepeatSummary(t, fa);
     return Padding(
-      padding: const EdgeInsets.only(bottom: RpSpace.s2),
+      padding: const EdgeInsets.only(bottom: RpSpace.s3),
       child: AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             GestureDetector(
               onTap: () => actions.toggleTodo(t['id'] as String, notifier: notifier),
-              child: Icon(done ? LucideIcons.circleCheck : LucideIcons.circle, color: done ? p.okInk : p.muted),
+              behavior: HitTestBehavior.opaque,
+              child: SizedBox.square(
+                dimension: 44,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: RpMotion.base,
+                    width: 26, height: 26,
+                    decoration: BoxDecoration(
+                      color: done ? p.ok : p.surface,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(color: done ? p.ok : p.muted.withValues(alpha: .5), width: 1.6),
+                    ),
+                    child: done ? Icon(Icons.check_rounded, color: p.onOk, size: 19) : null,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(width: RpSpace.s3),
             Expanded(

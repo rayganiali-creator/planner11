@@ -33,9 +33,8 @@ RpPalette _make(RpPalette base, {
 final RpPalette _lightBase = RpPalette.light, _darkBase = RpPalette.dark;
 
 final List<AppThemeDef> appThemes = [
-  AppThemeDef('emerald', 'زمرد', 'Emerald', '🌿',
-      _make(_lightBase, bg: 0xF3F7F2, surface: 0xFFFFFF, surface2: 0xEAF1EA, line: 0xD8E4D8, text: 0x14231A, muted: 0x516657, primary: 0x12754F, primary2: 0x148558, soft: 0xDDF0E5, on: 0xFFFFFF, secondary: 0x6FA98A, chart: [0x12754F, 0x5F9F7D, 0x2B7FB8, 0xC08411, 0xC0483C, 0x7A5AC9]),
-      _make(_darkBase, bg: 0x08140F, surface: 0x0F1E17, surface2: 0x0B1912, line: 0x1D372A, text: 0xE6F0E8, muted: 0x8CA898, primary: 0x3DD598, primary2: 0x2BB67F, soft: 0x123325, on: 0x052015, secondary: 0x8ADFBC, chart: [0x3DD598, 0x8ADFBC, 0x5DB6F0, 0xF2C14E, 0xFF8672, 0xB49BFF])),
+  // Keep the stored default id compatible with existing settings and backups.
+  AppThemeDef('emerald', 'سپیده', 'Dawn', '🌄', _lightBase, _darkBase),
   AppThemeDef('midnight', 'نیمه‌شب', 'Midnight', '🌙',
       _make(_lightBase, bg: 0xF4F3FA, surface: 0xFFFFFF, surface2: 0xEEECF7, line: 0xDDD9EE, text: 0x1B1833, muted: 0x5C5878, primary: 0x4B3FBF, primary2: 0x5F52D6, soft: 0xE7E4FB, on: 0xFFFFFF, secondary: 0x7C6CF0, chart: [0x4B3FBF, 0x7C6CF0, 0x0E8FB0, 0xC08411, 0xD0455F, 0x2E9B6A]),
       _make(_darkBase, bg: 0x0C0B1E, surface: 0x15142B, surface2: 0x111026, line: 0x2A2850, text: 0xECEBFA, muted: 0x9E9BC6, primary: 0xA196FF, primary2: 0x8B7EF8, soft: 0x26224D, on: 0x120E3A, secondary: 0xC5BEFF, chart: [0xA196FF, 0xC5BEFF, 0x49C6E5, 0xF2B84B, 0xFF7B93, 0x52D6A0])),

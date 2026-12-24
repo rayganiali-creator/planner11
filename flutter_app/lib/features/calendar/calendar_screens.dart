@@ -214,7 +214,7 @@ class _Tile extends StatelessWidget {
         child: Opacity(
           opacity: future ? .55 : 1,
           child: Container(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(RpRadius.sm), border: isToday ? Border.all(color: p.primary, width: 2) : null),
+            decoration: BoxDecoration(color: isToday ? p.primarySoft : (stats.success > 0 ? p.ok.withValues(alpha: .15 * stats.success / stats.total) : p.surface2), borderRadius: BorderRadius.circular(RpRadius.sm), border: isToday ? Border.all(color: p.primary, width: 2) : null),
             child: CustomPaint(
               painter: DayPie(stats, cols.ok, cols.bad, cols.neutral, tileStyleOf(st, p)),
               child: Center(

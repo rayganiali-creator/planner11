@@ -176,9 +176,15 @@ class GlassNav extends StatelessWidget {
               duration: RpMotion.base,
               curve: RpMotion.ease,
               margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-              decoration: BoxDecoration(color: on ? p.primarySoft : Colors.transparent, borderRadius: BorderRadius.circular(18)),
+              alignment: Alignment.center,
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 22, color: on ? p.primary : p.muted),
+                AnimatedContainer(
+                  duration: RpMotion.base,
+                  curve: RpMotion.ease,
+                  width: 48, height: 32,
+                  decoration: BoxDecoration(color: on ? p.primarySoft : Colors.transparent, borderRadius: BorderRadius.circular(14)),
+                  child: Icon(icon, size: 22, color: on ? p.primary : p.muted),
+                ),
                 const SizedBox(height: 2),
                 Text(label, style: rpText(RpType.caption, weight: 700, color: on ? p.primary : p.muted, height: 1.2)),
               ]),
@@ -191,19 +197,19 @@ class GlassNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+        padding: const EdgeInsets.fromLTRB(0, 0, 0, 4),
         child: SizedBox(
-          height: 76,
+          height: 88,
           child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                 child: Container(
-                  height: 68,
+                  height: 74,
                   decoration: BoxDecoration(
-                    color: p.surface.withValues(alpha: dark ? .72 : .78),
-                    borderRadius: BorderRadius.circular(26),
+                    color: p.surface.withValues(alpha: dark ? .96 : .98),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
                     border: Border.all(color: dark ? const Color(0x14FFFFFF) : const Color(0xA6FFFFFF)),
                     boxShadow: RpShadow.e3(context.rpBrightness),
                   ),
@@ -218,24 +224,24 @@ class GlassNav extends StatelessWidget {
               ),
             ),
             Positioned(
-              bottom: 22,
+              bottom: 28,
               child: Semantics(
                 button: true,
                 label: context.tr('انتخاب صفحه', 'Choose a tab'),
                 child: GestureDetector(
                   onTap: () => showActionGrid(context),
                   child: Container(
-                    width: 60,
-                    height: 60,
+                    width: 56,
+                    height: 56,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(22),
-                      gradient: LinearGradient(colors: [p.gold, const Color(0xFFE9C25F)], begin: Alignment.topRight, end: Alignment.bottomLeft),
+                      gradient: LinearGradient(colors: [p.btnA, p.btnB], begin: Alignment.topRight, end: Alignment.bottomLeft),
                       boxShadow: [
-                        BoxShadow(color: p.gold.withValues(alpha: .5), blurRadius: 26, offset: const Offset(0, 12)),
+                        BoxShadow(color: p.primary.withValues(alpha: .28), blurRadius: 18, offset: const Offset(0, 7)),
                         BoxShadow(color: p.bg, spreadRadius: 6),
                       ],
                     ),
-                    child: Icon(LucideIcons.plus, size: 28, color: p.onGold),
+                    child: Icon(LucideIcons.plus, size: 28, color: p.onPrimary),
                   ),
                 ),
               ),

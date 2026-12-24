@@ -26,7 +26,7 @@ class AppCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: p.surface,
             borderRadius: BorderRadius.circular(RpRadius.lg),
-            border: Border.all(color: p.line),
+            border: Border.all(color: p.line.withValues(alpha: .36)),
             boxShadow: RpShadow.e1(b),
           ),
           child: child,
@@ -116,7 +116,7 @@ class RpButton extends StatelessWidget {
         deco = BoxDecoration(
           borderRadius: radius,
           gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [p.btnA, p.btnB]),
-          boxShadow: [BoxShadow(color: p.btnA.withValues(alpha: .35), blurRadius: 20, offset: const Offset(0, 8))],
+          boxShadow: [BoxShadow(color: p.btnA.withValues(alpha: .22), blurRadius: 14, offset: const Offset(0, 5))],
         );
       case BtnKind.tonal:
         fg = p.primary;
@@ -179,8 +179,8 @@ class RpRing extends StatelessWidget {
   final double value; // 0..1
   final double size;
   final Widget? center;
-  final Color? color;
-  const RpRing({super.key, required this.value, this.size = 92, this.center, this.color});
+  final Color? color, track;
+  const RpRing({super.key, required this.value, this.size = 92, this.center, this.color, this.track});
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +189,7 @@ class RpRing extends StatelessWidget {
       width: size,
       height: size,
       child: CustomPaint(
-        painter: _RingPainter(value.clamp(0, 1).toDouble(), color ?? p.primary, p.line, size * .1),
+        painter: _RingPainter(value.clamp(0, 1).toDouble(), color ?? p.primary, track ?? p.line, size * .1),
         child: Center(child: center),
       ),
     );

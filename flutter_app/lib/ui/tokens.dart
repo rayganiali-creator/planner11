@@ -27,31 +27,31 @@ class RpPalette {
   });
 
   static const light = RpPalette(
-    bg: Color(0xFFF5F1E8), surface: Color(0xFFFFFFFF), surface2: Color(0xFFFAF6EE), line: Color(0xFFE9E0CF),
-    text: Color(0xFF231C14), muted: Color(0xFF786B58),
-    primary: Color(0xFF136B68), primary2: Color(0xFF22958F), primarySoft: Color(0xFFE2F1EE),
+    bg: Color(0xFFF3F6FB), surface: Color(0xFFFFFFFF), surface2: Color(0xFFECF0F8), line: Color(0xFFDCE3F0),
+    text: Color(0xFF17253E), muted: Color(0xFF58667E),
+    primary: Color(0xFF5346D8), primary2: Color(0xFF6253EE), primarySoft: Color(0xFFECEAFF),
     gold: Color(0xFFC99A2E), goldSoft: Color(0xFFF7EBCB), xp: Color(0xFF7357E8), xpSoft: Color(0xFFECE8FD),
-    hp: Color(0xFFE0485A), hpSoft: Color(0xFFFBE3E6), ok: Color(0xFF2F9E57), okSoft: Color(0xFFDDF1E4),
+    hp: Color(0xFFE0485A), hpSoft: Color(0xFFFBE3E6), ok: Color(0xFF108777), okSoft: Color(0xFFD9F6EF),
     bad: Color(0xFFD04A3C), badSoft: Color(0xFFF8E1DD), blue: Color(0xFF2F7FD1), blueSoft: Color(0xFFE1EEFA),
-    goldInk: Color(0xFF83651E), xpInk: Color(0xFF6A4CE7), hpInk: Color(0xFFC72235), okInk: Color(0xFF247842),
+    goldInk: Color(0xFF83651E), xpInk: Color(0xFF6A4CE7), hpInk: Color(0xFFC72235), okInk: Color(0xFF086855),
     badInk: Color(0xFFB7392C), blueInk: Color(0xFF276BB0), fire: Color(0xFFA9520A),
-    onPrimary: Color(0xFFFFFFFF), onOk: Color(0xFFFFFFFF), onGold: Color(0xFF231C14), btnA: Color(0xFF0F5F5C), btnB: Color(0xFF1B7F79),
+    onPrimary: Color(0xFFFFFFFF), onOk: Color(0xFFFFFFFF), onGold: Color(0xFF17253E), btnA: Color(0xFF5041D5), btnB: Color(0xFF6354EA),
     skyTop: Color(0xFF6EC6E6), skyBottom: Color(0xFFE3F5F2), hillA: Color(0xFF2E9B8E), hillB: Color(0xFF1E7F78), ground: Color(0xFF176C66),
-    secondary: Color(0xFF22958F), chart: [Color(0xFF136B68), Color(0xFF7357E8), Color(0xFFC99A2E), Color(0xFF2F7FD1), Color(0xFFD04A3C), Color(0xFF2F9E57)],
+    secondary: Color(0xFF6253EE), chart: [Color(0xFF5346D8), Color(0xFF7357E8), Color(0xFFC99A2E), Color(0xFF2F7FD1), Color(0xFFD04A3C), Color(0xFF108777)],
   );
 
   static const dark = RpPalette(
-    bg: Color(0xFF0A1413), surface: Color(0xFF111E1D), surface2: Color(0xFF0E1918), line: Color(0xFF1E3330),
-    text: Color(0xFFEEE8DB), muted: Color(0xFF8CA29D),
-    primary: Color(0xFF3DC7BE), primary2: Color(0xFF2BA79F), primarySoft: Color(0xFF12302D),
+    bg: Color(0xFF101625), surface: Color(0xFF1D273A), surface2: Color(0xFF151F32), line: Color(0xFF344159),
+    text: Color(0xFFF5F7FF), muted: Color(0xFFACB8D1),
+    primary: Color(0xFFB4ADFF), primary2: Color(0xFF9F96FF), primarySoft: Color(0xFF332F59),
     gold: Color(0xFFE6BF5C), goldSoft: Color(0xFF33290F), xp: Color(0xFF9C86FF), xpSoft: Color(0xFF221E45),
-    hp: Color(0xFFFF6B7A), hpSoft: Color(0xFF3A1A20), ok: Color(0xFF4FBF72), okSoft: Color(0xFF14321F),
+    hp: Color(0xFFFF6B7A), hpSoft: Color(0xFF3A1A20), ok: Color(0xFF66DFCA), okSoft: Color(0xFF113B37),
     bad: Color(0xFFF0806F), badSoft: Color(0xFF3A2220), blue: Color(0xFF5DA6F0), blueSoft: Color(0xFF15283C),
-    goldInk: Color(0xFFE6BF5C), xpInk: Color(0xFF9C86FF), hpInk: Color(0xFFFF6B7A), okInk: Color(0xFF4FBF72),
+    goldInk: Color(0xFFE6BF5C), xpInk: Color(0xFF9C86FF), hpInk: Color(0xFFFF6B7A), okInk: Color(0xFF66DFCA),
     badInk: Color(0xFFF0806F), blueInk: Color(0xFF5DA6F0), fire: Color(0xFFF59A3C),
-    onPrimary: Color(0xFF04201E), onOk: Color(0xFF06210F), onGold: Color(0xFF231C14), btnA: Color(0xFF3DC7BE), btnB: Color(0xFF2BA79F),
+    onPrimary: Color(0xFF191635), onOk: Color(0xFF06210F), onGold: Color(0xFF17253E), btnA: Color(0xFFB4ADFF), btnB: Color(0xFF9F96FF),
     skyTop: Color(0xFF0A1B36), skyBottom: Color(0xFF1B4A5E), hillA: Color(0xFF0F4A48), hillB: Color(0xFF0B3836), ground: Color(0xFF082C2A),
-    secondary: Color(0xFF2BA79F), chart: [Color(0xFF3DC7BE), Color(0xFF9C86FF), Color(0xFFE6BF5C), Color(0xFF5DA6F0), Color(0xFFF0806F), Color(0xFF4FBF72)],
+    secondary: Color(0xFF9F96FF), chart: [Color(0xFFB4ADFF), Color(0xFF9C86FF), Color(0xFFE6BF5C), Color(0xFF5DA6F0), Color(0xFFF0806F), Color(0xFF66DFCA)],
   );
 }
 
@@ -99,9 +99,9 @@ class RpMotion {
 
 /// سایه‌ها (سه پله).
 class RpShadow {
-  static List<BoxShadow> e1(Brightness b) => [BoxShadow(color: b == Brightness.dark ? const Color(0x66000000) : const Color(0x0F231C14), blurRadius: 2, offset: const Offset(0, 1))];
-  static List<BoxShadow> e2(Brightness b) => [BoxShadow(color: b == Brightness.dark ? const Color(0x59000000) : const Color(0x14231C14), blurRadius: 20, offset: const Offset(0, 6))];
-  static List<BoxShadow> e3(Brightness b) => [BoxShadow(color: b == Brightness.dark ? const Color(0x99000000) : const Color(0x2E231C14), blurRadius: 44, offset: const Offset(0, 18))];
+  static List<BoxShadow> e1(Brightness b) => [BoxShadow(color: b == Brightness.dark ? const Color(0x30000000) : const Color(0x0D23346C), blurRadius: 14, offset: const Offset(0, 4))];
+  static List<BoxShadow> e2(Brightness b) => [BoxShadow(color: b == Brightness.dark ? const Color(0x59000000) : const Color(0x1417253E), blurRadius: 20, offset: const Offset(0, 6))];
+  static List<BoxShadow> e3(Brightness b) => [BoxShadow(color: b == Brightness.dark ? const Color(0x99000000) : const Color(0x2E17253E), blurRadius: 44, offset: const Offset(0, 18))];
 }
 
 /// دسترسی به پالت از هر ویجت: `context.rp.primary`
@@ -184,15 +184,15 @@ ThemeData buildRpTheme(Brightness b, {RpPalette? palette}) {
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(RpRadius.sm), borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(RpRadius.sm), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(RpRadius.sm), borderSide: BorderSide(color: p.line)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(RpRadius.sm), borderSide: BorderSide(color: p.primary, width: 1.5)),
       hintStyle: rpText(RpType.body, weight: 500, color: p.muted),
       labelStyle: rpText(RpType.body, weight: 500, color: p.muted),
       floatingLabelStyle: rpText(RpType.label, weight: 500, color: p.primary),
     ),
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: const Size(0, 42), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RpRadius.sm)), textStyle: rpText(RpType.body, weight: 500, height: 1.2))),
-    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42), side: BorderSide(color: p.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RpRadius.sm)), textStyle: rpText(RpType.body, weight: 500, height: 1.2))),
-    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: const Size(0, 40), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RpRadius.sm)), textStyle: rpText(RpType.body, weight: 500, height: 1.2))),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: const Size(0, 46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RpRadius.sm)), textStyle: rpText(RpType.body, weight: 700, height: 1.2))),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), side: BorderSide(color: p.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RpRadius.sm)), textStyle: rpText(RpType.body, weight: 700, height: 1.2))),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: const Size(0, 40), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RpRadius.sm)), textStyle: rpText(RpType.body, weight: 700, height: 1.2))),
     chipTheme: ChipThemeData(
       labelStyle: rpText(RpType.label, weight: 500, color: p.text, height: 1.2),
       backgroundColor: p.surface2,
