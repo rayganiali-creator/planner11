@@ -62,10 +62,14 @@ class HabitsScreen extends StatelessWidget {
         ]),
         const SizedBox(height: RpSpace.s3),
         if (habits.isEmpty) AppCard(child: Text(context.tr('هنوز عادتی ندارید. با «عادت جدید» یکی بسازید.', 'No habits yet. Create one with “New habit”.'), style: rpText(RpType.body, weight: 500, color: p.muted))),
+        if (habits.isNotEmpty) ...[
+          _WeekStrip(state: st, now: now),
+          const SizedBox(height: 12),
+        ],
         if (habits.length > 1)
           Padding(
             padding: const EdgeInsets.only(bottom: RpSpace.s2),
-            child: Text(context.tr('برای جابه‌جایی، دستگیره‌ی کنار هر عادت را بگیر و بالا یا پایین ببر.', 'To reorder, hold the handle beside a habit and drag it up or down.'), style: rpText(RpType.caption, weight: 500, color: p.muted)),
+            child: Text(context.tr('برای جابه‌جایی، دستگیرهٔ کنار عادت را بکش.', 'To reorder, hold the handle beside a habit and drag it up or down.'), style: rpText(RpType.caption, weight: 500, color: p.muted)),
           ),
         ReorderableListView.builder(
           key: const ValueKey('habit-list'),
@@ -181,27 +185,21 @@ class _HabitCardState extends State<_HabitCard> {
             ),
           ]),
           const SizedBox(height: 2),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: RpSpace.s2),
-            child: Wrap(spacing: 14, runSpacing: 4, children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, runSpacing: 4, children: [
               _stat(context, LucideIcons.sparkles, p.primary, context.n(xp), 'XP', context.tr('مجموع XP واقعیِ کسب‌شده از این عادت', 'Total real XP earned from this habit')),
               _stat(context, LucideIcons.flame, p.fire, context.n(streak), context.tr('روز زنجیره', 'day streak'), context.tr('چند روزِ پشت‌سرهم این عادت را موفق انجام داده‌ای', 'Consecutive days you completed this habit')),
               if (best != null) _stat(context, LucideIcons.trophy, p.goldInk, context.n(best), context.tr('رکورد', 'best'), context.tr('بلندترین رشته‌ی روزهای پیاپیِ موفقِ این عادت', 'Your longest streak of successful days for this habit')),
-            ]),
-          ),
+          ]),
           const SizedBox(height: RpSpace.s3),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: RpSpace.s2),
-            child: !applies
+          !applies
                 ? Text(context.tr('امروز سررسید ندارد', 'Not due today'), style: rpText(RpType.label, weight: 500, color: p.muted))
                 : type == 'binary'
                     ? Row(children: [
-                        Expanded(child: _BinaryBtn(icon: LucideIcons.x, label: context.tr('انجام نشد', 'Missed'), on: ok == false && _hasRecord(st, iso, id), color: p.badInk, soft: p.badSoft, onTap: () => recordBinaryFlow(context, id, iso, 'fail', alreadyActive: ok == false && _hasRecord(st, iso, id)))),
+                        Expanded(child: _BinaryBtn(icon: LucideIcons.x, label: context.tr('انجام نشد', 'Missed'), on: ok == false && _hasRecord(st, iso, id), color: p.badInk, soft: p.surface2, onTap: () => recordBinaryFlow(context, id, iso, 'fail', alreadyActive: ok == false && _hasRecord(st, iso, id)))),
                         const SizedBox(width: RpSpace.s2),
                         Expanded(child: _BinaryBtn(icon: LucideIcons.check, label: context.tr('انجام شد', 'Done'), on: ok == true, color: p.okInk, soft: p.okSoft, onTap: () => recordBinaryFlow(context, id, iso, 'success', alreadyActive: ok == true))),
                       ])
                     : _InlineValue(habit: habit, iso: iso, state: st),
-          ),
           AnimatedSize(
             duration: const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
@@ -234,11 +232,11 @@ class _BinaryBtn extends StatelessWidget {
         child: AnimatedContainer(
           duration: RpMotion.fast,
           height: 42,
-          decoration: BoxDecoration(color: on ? color : soft, border: Border.all(color: color.withValues(alpha: .18)), borderRadius: BorderRadius.circular(RpRadius.md)),
+          decoration: BoxDecoration(color: on ? color : soft, border: Border.all(color: color.withValues(alpha: on ? .2 : .04)), borderRadius: BorderRadius.circular(RpRadius.md)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 18, color: on ? Colors.white : color),
+            Icon(icon, size: 18, color: on ? (color.computeLuminance() > .35 ? Colors.black : Colors.white) : color),
             const SizedBox(width: 6),
-            Text(label, style: rpText(RpType.label, weight: 800, color: on ? Colors.white : color)),
+            Text(label, style: rpText(RpType.label, weight: 800, color: on ? (color.computeLuminance() > .35 ? Colors.black : Colors.white) : color)),
           ]),
         ),
       );
@@ -630,6 +628,48 @@ class _EditorState extends State<_Editor> {
               if (widget.actions.saveHabit(f, editingId: widget.editingId) != null) Navigator.pop(context);
             }),
           ),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _WeekStrip extends StatelessWidget {
+  final Doc state;
+  final DateTime now;
+  const _WeekStrip({required this.state, required this.now});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rp;
+    final dates = [for (int i = 6; i >= 0; i--) addDays(now, -i)];
+    final stats = [for (final date in dates) dayStats(state, dateToISO(date))];
+    final today = stats.last;
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(children: [
+        Row(children: [
+          Expanded(child: Text(context.tr('هفت روز اخیر', 'Last seven days'), style: rpText(RpType.body, weight: 800, color: p.text))),
+          Text(context.tr('امروز  ${context.n(today.success)} از ${context.n(today.total)}', 'Today  ${today.success} of ${today.total}'), style: rpText(RpType.label, weight: 700, color: p.primary)),
+        ]),
+        const SizedBox(height: 12),
+        Row(children: [
+          for (int i = 0; i < dates.length; i++)
+            Expanded(child: Semantics(
+              label: '${dateToISO(dates[i])}  ${stats[i].success}/${stats[i].total}',
+              child: Column(children: [
+                Text(context.isFa ? const ['ی','د','س','چ','پ','ج','ش'][jsWeekday(dates[i])] : enWeekdaysShort[jsWeekdayToPersianIndex(jsWeekday(dates[i]))], style: rpText(RpType.caption, weight: 600, color: p.muted)),
+                const SizedBox(height: 6),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.0, end: stats[i].total == 0 ? 0.0 : stats[i].success / stats[i].total),
+                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : RpMotion.slow,
+                  builder: (context, v, child) => RpRing(
+                    value: v, size: 30, color: i == 6 ? p.primary : p.ok,
+                    center: Text(context.n(isJalali(state) ? toJalaali(dates[i].year, dates[i].month, dates[i].day).jd : dates[i].day), style: rpText(RpType.caption, weight: 700, color: p.text)),
+                  ),
+                ),
+              ]),
+            )),
         ]),
       ]),
     );

@@ -1,6 +1,5 @@
 // پوسته: صفحه‌ی فعلی + نوار ناوبری شناور + منوی + (Action Grid) + Back اندروید.
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -183,7 +182,7 @@ class GlassNav extends StatelessWidget {
                   curve: RpMotion.ease,
                   width: 48, height: 32,
                   decoration: BoxDecoration(color: on ? p.primarySoft : Colors.transparent, borderRadius: BorderRadius.circular(14)),
-                  child: Icon(icon, size: 22, color: on ? p.primary : p.muted),
+                  child: AnimatedScale(scale: on ? 1.08 : 1, duration: RpMotion.base, child: Icon(icon, size: 21, color: on ? p.primary : p.muted)),
                 ),
                 const SizedBox(height: 2),
                 FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: rpText(RpType.caption, weight: 700, color: on ? p.primary : p.muted, height: 1.2))),
@@ -197,34 +196,28 @@ class GlassNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(0, 0, 0, 4),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
         child: SizedBox(
-          height: 88,
+          height: 82,
           child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                child: Container(
-                  height: 74,
-                  decoration: BoxDecoration(
-                    color: p.surface.withValues(alpha: dark ? .96 : .98),
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-                    border: Border.all(color: dark ? const Color(0x14FFFFFF) : const Color(0xA6FFFFFF)),
-                    boxShadow: RpShadow.e3(context.rpBrightness),
-                  ),
-                  child: Row(children: [
-                    item(AppView.dashboard, LucideIcons.house, context.tr('خانه', 'Home')),
-                    item(AppView.habits, LucideIcons.target, context.tr('عادت‌ها', 'Habits')),
-                    const SizedBox(width: 72), // جای دکمه‌ی +
-                    item(AppView.month, LucideIcons.calendarDays, context.tr('تقویم', 'Calendar')),
-                    item(AppView.todo, LucideIcons.squareCheck, context.tr('کارها', 'To-Do')),
-                  ]),
-                ),
+            Container(
+              height: 74,
+              decoration: BoxDecoration(
+                color: p.surface.withValues(alpha: dark ? .96 : .98),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: dark ? const Color(0x14FFFFFF) : const Color(0xA6FFFFFF)),
+                boxShadow: RpShadow.e2(context.rpBrightness),
               ),
+              child: Row(children: [
+                item(AppView.dashboard, LucideIcons.house, context.tr('خانه', 'Home')),
+                item(AppView.habits, LucideIcons.target, context.tr('عادت‌ها', 'Habits')),
+                const SizedBox(width: 64), // جای دکمه‌ی +
+                item(AppView.month, LucideIcons.calendarDays, context.tr('تقویم', 'Calendar')),
+                item(AppView.todo, LucideIcons.squareCheck, context.tr('کارها', 'To-Do')),
+              ]),
             ),
             Positioned(
-              bottom: 28,
+              bottom: 22,
               child: Semantics(
                 button: true,
                 label: context.tr('انتخاب صفحه', 'Choose a tab'),
@@ -234,11 +227,10 @@ class GlassNav extends StatelessWidget {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(19),
                       gradient: LinearGradient(colors: [p.btnA, p.btnB], begin: Alignment.topRight, end: Alignment.bottomLeft),
                       boxShadow: [
                         BoxShadow(color: p.primary.withValues(alpha: .28), blurRadius: 18, offset: const Offset(0, 7)),
-                        BoxShadow(color: p.bg, spreadRadius: 6),
                       ],
                     ),
                     child: Icon(LucideIcons.plus, size: 28, color: p.onPrimary),
@@ -311,7 +303,7 @@ class _ActionGridSheet extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: .98,
+            mainAxisExtent: 80 + MediaQuery.textScalerOf(context).scale(RpType.label) * 2.8,
             children: [
               for (final (icon, bg, fg, label, view) in items)
                 InkWell(
@@ -327,7 +319,11 @@ class _ActionGridSheet extends StatelessWidget {
                     }
                   },
                   child: Ink(
-                    decoration: BoxDecoration(color: p.surface2, borderRadius: BorderRadius.circular(RpRadius.lg), border: Border.all(color: p.line)),
+                    decoration: BoxDecoration(
+                      color: view == nav.current ? p.primarySoft : p.surface2,
+                      borderRadius: BorderRadius.circular(RpRadius.lg),
+                      border: Border.all(color: view == nav.current ? p.primary : Colors.transparent),
+                    ),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Container(
                         width: 48,
@@ -336,7 +332,10 @@ class _ActionGridSheet extends StatelessWidget {
                         child: Icon(icon, size: 24, color: fg),
                       ),
                       const SizedBox(height: 9),
-                      Text(label, textAlign: TextAlign.center, style: rpText(RpType.label, weight: 700, color: p.text, height: 1.35)),
+                      Flexible(child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: rpText(RpType.label, weight: 700, color: view == nav.current ? p.primary : p.text, height: 1.35)),
+                      )),
                     ]),
                   ),
                 ),

@@ -281,8 +281,21 @@ class _RpCollapsibleState extends State<RpCollapsible> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: RpSpace.s4, vertical: RpSpace.s3),
         child: Row(children: [
-          if (widget.icon != null) ...[Icon(widget.icon, size: 18, color: p.muted), const SizedBox(width: 10)],
-          Expanded(child: Text(widget.title, style: rpText(RpType.body, weight: 800, color: p.text))),
+          if (widget.icon != null) ...[
+            if (widget.persistKey == 'homeProgress' || widget.persistKey == 'homeChallenges')
+              Container(
+                width: 36, height: 36,
+                decoration: BoxDecoration(
+                  color: widget.persistKey == 'homeProgress' ? p.primarySoft : p.goldSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(widget.icon, size: 19, color: widget.persistKey == 'homeProgress' ? p.primary : p.goldInk),
+              )
+            else
+              Icon(widget.icon, size: 18, color: p.primary),
+            const SizedBox(width: 10),
+          ],
+          Expanded(flex: 2, child: Text(widget.title, style: rpText(RpType.body, weight: 800, color: p.text))),
           if (widget.summary != null && !open)
             Flexible(child: Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: Text(widget.summary!, maxLines: 1, overflow: TextOverflow.ellipsis, style: rpText(RpType.label, weight: 600, color: p.muted)))),
           AnimatedRotation(turns: open ? .5 : 0, duration: RpMotion.fast, child: Icon(Icons.keyboard_arrow_down_rounded, size: 22, color: p.muted)),

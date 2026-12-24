@@ -53,6 +53,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final store = context.watch<AppStore>();
     final actions = context.read<AppActions>();
     final p = context.rp;
+    final night = context.rpBrightness == Brightness.dark;
     final fa = store.state['lang'] != 'en';
     final st = store.state;
     final now = actions.today;
@@ -62,24 +63,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return ListView(
       padding: EdgeInsets.fromLTRB(RpSpace.s4, RpSpace.s3, RpSpace.s4, rpBottomPad(context)),
       children: [
-        _Header(text: clockText(_now, fa: fa, jalali: isJalali(st))),
+        _Header(text: clockText(DateTime(now.year, now.month, now.day, _now.hour, _now.minute), fa: fa, jalali: isJalali(st))),
         const SizedBox(height: RpSpace.s4),
         Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
             gradient: LinearGradient(
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [
-                Color.lerp(p.primary, const Color(0xFF4434BE), .55)!,
-                Color.lerp(p.btnA, const Color(0xFF302588), .75)!,
-              ],
+              begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              stops: const [0, .5, 1],
+              colors: night
+                  ? const [Color(0xFF202453), Color(0xFF383885), Color(0xFFAD84DE)]
+                  : [Color.lerp(p.primary, const Color(0xFF4535AE), .74)!, const Color(0xFF6653D3), const Color(0xFFFFAE99)],
             ),
+            boxShadow: [BoxShadow(color: p.primary.withValues(alpha: .16), blurRadius: 18, offset: const Offset(0, 7))],
           ),
-          child: CustomPaint(
-            painter: const _DawnLandscape(),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.0, end: pct),
+            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 750),
+            curve: Curves.easeOutCubic,
+            builder: (context, progress, child) => CustomPaint(
+              painter: _DawnLandscape(night, progress),
+              child: child,
+            ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 46),
+              padding: const EdgeInsets.fromLTRB(22, 20, 22, 64),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -87,7 +95,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 6),
                     Text(
                       context.tr('${context.n(stats.success)} از ${context.n(stats.total)} عادت انجام شد', '${stats.success} of ${stats.total} habits done'),
-                      style: rpText(RpType.title, weight: 800, color: Colors.white),
+                      style: rpText(RpType.titleL, weight: 800, color: Colors.white),
                     ),
                   ]),
                 ),
@@ -98,10 +106,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   curve: RpMotion.ease,
                   builder: (context, value, child) => RpRing(
                     value: value,
-                    size: 88,
+                    size: 82,
                     color: const Color(0xFF8BFFE0),
                     track: Colors.white24,
-                    center: FittedBox(child: Text(context.n('${(pct * 100).round()}%'), style: rpText(RpType.title, weight: 800, color: Colors.white))),
+                    center: FittedBox(child: Text(context.n('${(pct * 100).round()}%'), style: rpText(RpType.titleL, weight: 800, color: Colors.white))),
                   ),
                 ),
               ]),
@@ -270,7 +278,7 @@ class _SmartTeaser extends StatelessWidget {
       key: const ValueKey('home-smart'),
       onTap: () => context.read<NavController>().go(AppView.smart),
       child: Row(children: [
-        Icon(LucideIcons.brain, color: p.xpInk),
+        Container(width: 36, height: 36, decoration: BoxDecoration(color: p.xpSoft, borderRadius: BorderRadius.circular(12)), child: Icon(LucideIcons.brain, size: 20, color: p.xpInk)),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -286,36 +294,70 @@ class _SmartTeaser extends StatelessWidget {
   }
 }
 
+/// The hills use a fixed-height horizon to keep the art clear of scaled text.
 class _DawnLandscape extends CustomPainter {
-  const _DawnLandscape();
+  final bool night;
+  final double progress;
+  const _DawnLandscape(this.night, this.progress);
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.translate(0, size.height - 46);
-    final paint = Paint()..color = const Color(0xFFFFD6A3);
-    canvas.drawCircle(Offset(size.width * .46, 19), 14, paint);
-    canvas.scale(size.width / 360, 1);
-    void ridge(Color color, Path path) {
-      path.lineTo(360, 46);
-      path.lineTo(0, 46);
-      path.close();
-      canvas.drawPath(path, paint..color = color);
+    final w = size.width, h = size.height;
+    final paint = Paint();
+    final sun = Offset(w * .46, h - 26 - 13 * progress);
+    final light = night ? const Color(0xFFFFF6DB) : const Color(0xFFFFDE95);
+    canvas.drawCircle(sun, 70, Paint()..shader = RadialGradient(colors: [
+      (night ? const Color(0xFF7F99FF) : const Color(0xFFFFAC71)).withValues(alpha: .64),
+      light.withValues(alpha: 0),
+    ]).createShader(Rect.fromCircle(center: sun, radius: 70)));
+    for (final r in [31.0, 23.0, 16.0]) {
+      canvas.drawCircle(sun, r, paint..color = light.withValues(alpha: r == 16 ? 1 : .12));
     }
-    ridge(const Color(0xFFA495FA), Path()
-      ..moveTo(0, 14)..lineTo(50, 2)..lineTo(114, 25)..lineTo(145, 13)
-      ..lineTo(194, 29)..lineTo(250, 4)..lineTo(360, 25));
-    ridge(const Color(0xFF705DEA), Path()
-      ..moveTo(0, 27)..lineTo(82, 14)..lineTo(130, 31)
-      ..lineTo(182, 17)..lineTo(251, 32)..lineTo(360, 8));
-    ridge(const Color(0xFF4636BC), Path()
-      ..moveTo(0, 12)..quadraticBezierTo(96, 43, 180, 28)
-      ..quadraticBezierTo(248, 9, 360, 31));
-    ridge(const Color(0xFF292085), Path()
-      ..moveTo(0, 28)..quadraticBezierTo(170, 64, 360, 18));
+    if (night) {
+      for (int i = 0; i < 42; i++) {
+        canvas.drawCircle(Offset((i * 79) % w, (i * 31) % (h - 50)), i % 3 == 0 ? 1 : .6, paint..color = Colors.white38);
+      }
+    }
+    canvas.save();
+    canvas.translate(0, h - 66);
+    canvas.scale(w / 360, 1);
+    void layer(int day, int dark, Path path) {
+      path.lineTo(360, 66);
+      path.lineTo(0, 66);
+      path.close();
+      canvas.drawPath(path, paint..color = Color(night ? dark : day));
+    }
+    layer(0xFFBA9DF5, 0xFF6161AD, Path()
+      ..moveTo(0, 20)..lineTo(56, 4)..lineTo(88, 18)..lineTo(110, 12)
+      ..lineTo(168, 35)..lineTo(202, 14)..lineTo(221, 22)..lineTo(279, 3)..lineTo(360, 25));
+    layer(0xFF8373E2, 0xFF44408B, Path()
+      ..moveTo(0, 8)..lineTo(70, 25)..lineTo(123, 20)..lineTo(187, 39)
+      ..lineTo(251, 17)..lineTo(272, 22)..lineTo(360, 5));
+    layer(0xFF5345B9, 0xFF302B73, Path()
+      ..moveTo(0, 28)..quadraticBezierTo(48, 15, 118, 37)
+      ..quadraticBezierTo(228, 22, 360, 33));
+    layer(0xFF9DA1FD, 0xFF535CAC, Path()..moveTo(0, 37)..lineTo(360, 37));
+    for (int i = 0; i < 7; i++) {
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(166 + (i % 3 - 1) * 5, 38 + i * 3), width: 32 - i * 3, height: 1.3), const Radius.circular(1)), paint..color = light.withValues(alpha: .85 - .1 * i));
+    }
+    layer(0xFF4436A2, 0xFF24245A, Path()
+      ..moveTo(0, 20)..quadraticBezierTo(71, 32, 126, 42)
+      ..lineTo(43, 48)..lineTo(215, 65)..lineTo(194, 50)..lineTo(236, 44)..lineTo(208, 41)..lineTo(360, 20));
+    layer(0xFF252063, 0xFF111731, Path()
+      ..moveTo(0, 37)..quadraticBezierTo(82, 48, 149, 66)
+      ..lineTo(236, 66)..quadraticBezierTo(294, 45, 360, 38));
+    for (final x in [3,10,18,27,34,44,57,68,89,278,295,312,319,331,341,355]) {
+      final y = 41 + (x < 180 ? x : 360 - x) * .18;
+      final height = 10 + (x * 17 % 28) * (x < 50 || x > 310 ? 1.0 : .42);
+      for (int j = 0; j < 3; j++) {
+        final top = y - height + j * height * .22;
+        final r = height * (.11 + .04 * j);
+        canvas.drawPath(Path()..moveTo(x.toDouble(), top)..lineTo(x - r, top + height * .58)..lineTo(x + r, top + height * .58)..close(), paint);
+      }
+    }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_DawnLandscape oldDelegate) => false;
+  bool shouldRepaint(_DawnLandscape oldDelegate) => oldDelegate.night != night || oldDelegate.progress != progress;
 }

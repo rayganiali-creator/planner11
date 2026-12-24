@@ -105,6 +105,12 @@ class ProfileCard extends StatelessWidget {
           padding: const EdgeInsets.all(2),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
+              Container(
+                width: 40, height: 40,
+                decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(15)),
+                child: Icon(LucideIcons.userRound, color: p.primary, size: 22),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
@@ -122,7 +128,11 @@ class ProfileCard extends StatelessWidget {
               Icon(context.isFa ? LucideIcons.chevronLeft : LucideIcons.chevronRight, size: 18, color: p.muted),
             ]),
             const SizedBox(height: RpSpace.s3),
-            FeaturedRow(d),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              decoration: BoxDecoration(color: p.surface2, borderRadius: BorderRadius.circular(16)),
+              child: FeaturedRow(d, size: 42),
+            ),
             const SizedBox(height: RpSpace.s3),
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(context.tr('سطح ${context.n(s.level)}', 'LEVEL ${s.level}'), key: const ValueKey('profile-level'), style: rpText(RpType.title, weight: 800, color: p.text, height: 1.2)),
@@ -135,8 +145,8 @@ class ProfileCard extends StatelessWidget {
             Row(children: [
               Icon(LucideIcons.flame, size: 16, color: p.fire),
               const SizedBox(width: 4),
-              Flexible(child: Text(context.tr('زنجیره‌ی ${context.n(s.streak)} روزه', '${s.streak}-day streak'), key: const ValueKey('profile-streak'), maxLines: 1, overflow: TextOverflow.ellipsis, style: rpText(RpType.label, weight: 600, color: p.text))),
-              const Spacer(),
+              Expanded(child: Text(context.tr('زنجیره‌ی ${context.n(s.streak)} روزه', '${s.streak}-day streak'), key: const ValueKey('profile-streak'), maxLines: 1, overflow: TextOverflow.ellipsis, style: rpText(RpType.label, weight: 600, color: p.text))),
+              const SizedBox(width: 12),
               Icon(LucideIcons.award, size: 16, color: p.goldInk),
               const SizedBox(width: 4),
               Flexible(child: Text(context.tr('${context.n(s.badgeCount)} نشان', '${s.badgeCount} badges'), key: const ValueKey('profile-badges'), maxLines: 1, overflow: TextOverflow.ellipsis, style: rpText(RpType.label, weight: 600, color: p.text))),

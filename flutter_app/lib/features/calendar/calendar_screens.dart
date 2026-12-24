@@ -85,7 +85,7 @@ class _Colors {
   _Colors(Doc st, RpPalette p, bool dark)
       : ok = tileColor(_hex((st['tileColors'] as Map?)?['success'], p.ok), dark),
         bad = tileColor(_hex((st['tileColors'] as Map?)?['fail'], p.bad), dark),
-        neutral = tileColor(_hex((st['tileColors'] as Map?)?['neutral'], p.line), dark);
+        neutral = (st['tileColors'] as Map?)?['neutral'] == '#E5DBC8' ? p.line : tileColor(_hex((st['tileColors'] as Map?)?['neutral'], p.line), dark);
 }
 
 ({DateTime first, int len}) _monthInfo(bool jalali, int y, int m) {
@@ -151,23 +151,35 @@ class _MonthScreenState extends State<MonthScreen> {
           }
         });
     final wds = fa ? _faWdShort : enWeekdaysShort;
+    final dates = [for (int i = 1; i <= info.len; i++) _dayOf(jalali, y!, m!, i)];
+    final days = [for (final date in dates) dayStats(st, dateToISO(date))];
+    int total = 0, successes = 0, perfect = 0;
+    for (int i = 0; i < days.length; i++) {
+      if (dates[i].isAfter(today)) break;
+      total += days[i].total;
+      successes += days[i].success;
+      if (days[i].total > 0 && days[i].success == days[i].total) perfect++;
+    }
     return ListView(
       padding: EdgeInsets.fromLTRB(RpSpace.s4, RpSpace.s3, RpSpace.s4, rpBottomPad(context)),
       children: [
-        const Align(alignment: AlignmentDirectional.centerEnd, child: HelpButton('calendar')),
         Row(children: [
-          IconButton(onPressed: () => move(-1), icon: Icon(LucideIcons.chevronRight, color: p.text), tooltip: context.tr('ماه قبل', 'Previous')),
-          Expanded(
-            child: Column(children: [
-              Text(label, style: rpText(RpType.titleL, weight: 800, color: p.text)),
-              if (sub.isNotEmpty) Text(sub, style: rpText(RpType.label, weight: 500, color: p.muted)),
-            ]),
-          ),
-          IconButton(onPressed: () => move(1), icon: Icon(LucideIcons.chevronLeft, color: p.text), tooltip: context.tr('ماه بعد', 'Next')),
+          Expanded(child: Text(context.tr('تقویم عادت‌ها', 'Habit calendar'), style: rpText(RpType.titleL, weight: 800, color: p.text))),
+          const HelpButton('calendar'),
         ]),
-        const SizedBox(height: RpSpace.s3),
-        AppCard(
-          child: Column(children: [
+        const SizedBox(height: 16),
+        AppCard(child: Column(children: [
+            Row(children: [
+              IconButton(onPressed: () => move(-1), icon: Icon(LucideIcons.chevronRight, color: p.text), tooltip: context.tr('ماه قبل', 'Previous')),
+              Expanded(
+                child: Column(children: [
+                  Text(label, style: rpText(RpType.titleL, weight: 800, color: p.text)),
+                  if (sub.isNotEmpty) Text(sub, style: rpText(RpType.label, weight: 500, color: p.muted)),
+                ]),
+              ),
+              IconButton(onPressed: () => move(1), icon: Icon(LucideIcons.chevronLeft, color: p.text), tooltip: context.tr('ماه بعد', 'Next')),
+            ]),
+            const SizedBox(height: 16),
             Row(children: [
               for (int i = 0; i < 7; i++) Expanded(child: Center(child: Text(wds[(i + weekStart) % 7], style: rpText(RpType.label, weight: 700, color: p.muted)))),
             ]),
@@ -180,11 +192,38 @@ class _MonthScreenState extends State<MonthScreen> {
               crossAxisSpacing: 6,
               children: [
                 for (int i = 0; i < off; i++) const SizedBox.shrink(),
-                for (int dn = 1; dn <= info.len; dn++) _Tile(date: _dayOf(jalali, y!, m!, dn), num: dn, today: today, cols: cols, st: st, fa: fa),
+                for (int dn = 1; dn <= info.len; dn++) _Tile(date: dates[dn - 1], stats: days[dn - 1], num: dn, today: today, cols: cols, st: st, fa: fa),
               ],
             ),
+            const SizedBox(height: 16),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+              for (final item in [(cols.ok, context.tr('انجام شد','Done')), (cols.bad, context.tr('انجام نشد','Missed')), (cols.neutral, context.tr('ثبت نشده','Unset'))])
+                Flexible(child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.circle, size: 10, color: item.$1),
+                  const SizedBox(width: 5),
+                  Flexible(child: Text(item.$2, style: rpText(RpType.caption, weight: 600, color: p.muted))),
+                ])),
+            ]),
           ]),
         ),
+        if (total > 0) ...[
+          const SizedBox(height: 16),
+          AppCard(child: Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(context.tr('عملکرد ماه', 'Monthly progress'), style: rpText(RpType.bodyL, weight: 800, color: p.text)),
+              const SizedBox(height: 6),
+              Text(context.tr('${context.n(successes)} از ${context.n(total)} نوبت انجام شد', '$successes of $total completed'), style: rpText(RpType.body, weight: 500, color: p.muted)),
+              const SizedBox(height: 8),
+              Row(children: [
+                Icon(LucideIcons.trophy, color: p.goldInk, size: 16),
+                const SizedBox(width: 6),
+                Flexible(child: Text(context.tr('${context.n(perfect)} روز با تکمیل همهٔ عادت‌ها', '$perfect days with all habits done'), style: rpText(RpType.label, weight: 600, color: p.goldInk))),
+              ]),
+            ])),
+            const SizedBox(width: 8),
+            RpRing(value: successes / total, size: 74, center: Text(context.n('${(100 * successes / total).round()}%'), style: rpText(RpType.bodyL, weight: 800, color: p.primary))),
+          ])),
+        ],
       ],
     );
   }
@@ -193,17 +232,21 @@ class _MonthScreenState extends State<MonthScreen> {
 class _Tile extends StatelessWidget {
   final DateTime date;
   final int num;
+  final DayStats stats;
   final DateTime today;
   final _Colors cols;
   final Doc st;
   final bool fa;
-  const _Tile({required this.date, required this.num, required this.today, required this.cols, required this.st, required this.fa});
+  const _Tile({required this.stats, required this.date, required this.num, required this.today, required this.cols, required this.st, required this.fa});
   @override
   Widget build(BuildContext context) {
     final p = context.rp;
     final iso = dateToISO(date);
-    final stats = dayStats(st, iso);
+
     final isToday = date == today, future = date.isAfter(today);
+    final partial = stats.total > 0 && stats.success + stats.fail > 0 && stats.success < stats.total && stats.fail < stats.total;
+    final fill = stats.fail == stats.total && stats.total > 0 ? cols.bad : stats.success == stats.total && stats.total > 0 ? cols.ok : cols.neutral;
+    final ink = fill.computeLuminance() > .179 ? Colors.black87 : Colors.white;
     final holiday = st['showHolidays'] == true && date.weekday == DateTime.friday;
     return Semantics(
       button: true,
@@ -212,15 +255,23 @@ class _Tile extends StatelessWidget {
         key: ValueKey('day-$iso'),
         onTap: () => showDaySheet(context, date),
         child: Opacity(
-          opacity: future ? .55 : 1,
+          opacity: future ? .76 : 1,
           child: Container(
             decoration: BoxDecoration(color: isToday ? p.primarySoft : (stats.success > 0 ? p.ok.withValues(alpha: .15 * stats.success / stats.total) : p.surface2), borderRadius: BorderRadius.circular(RpRadius.sm), border: isToday ? Border.all(color: p.primary, width: 2) : null),
             child: CustomPaint(
               painter: DayPie(stats, cols.ok, cols.bad, cols.neutral, tileStyleOf(st, p)),
               child: Center(
-                child: Text(
-                  fa ? toPersianDigits(num) : '$num',
-                  style: rpText(RpType.label, weight: 700, color: holiday ? p.badInk : (stats.total > 0 && (stats.success == stats.total || stats.fail == stats.total) ? Colors.white : p.text)),
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: partial ? BoxDecoration(color: p.surface, shape: BoxShape.circle) : null,
+                  margin: partial ? const EdgeInsets.all(5) : EdgeInsets.zero,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      fa ? toPersianDigits(num) : '$num',
+                      style: rpText(RpType.label, weight: 700, color: partial ? p.text : (holiday && stats.success + stats.fail == 0 ? p.badInk : ink)),
+                    ),
+                  ),
                 ),
               ),
             ),

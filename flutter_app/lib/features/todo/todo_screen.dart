@@ -85,20 +85,32 @@ class _TodoScreenState extends State<TodoScreen> {
       children: [
         Row(children: [Expanded(child: Text(context.tr('کارها', 'To-Do'), style: rpText(RpType.titleL, weight: 800, color: p.text))), const HelpButton('todo')]),
         const SizedBox(height: RpSpace.s3),
-        Row(children: [
-          _Count(context.n(todos.length), context.tr('کل', 'Total'), p.blueInk, p.blueSoft),
-          const SizedBox(width: RpSpace.s2),
-          _Count(context.n(done), context.tr('انجام‌شده', 'Done'), p.okInk, p.okSoft),
-          const SizedBox(width: RpSpace.s2),
-          _Count(context.n(todos.length - done), context.tr('مانده', 'Pending'), p.goldInk, p.goldSoft),
-        ]),
+        AppCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(children: [
+            Row(children: [
+              _Count(context.n(todos.length), context.tr('کل', 'Total'), p.blueInk, p.blueSoft),
+              const SizedBox(width: RpSpace.s2),
+              _Count(context.n(done), context.tr('انجام‌شده', 'Done'), p.okInk, p.okSoft),
+              const SizedBox(width: RpSpace.s2),
+              _Count(context.n(todos.length - done), context.tr('مانده', 'Pending'), p.goldInk, p.goldSoft),
+            ]),
+            const SizedBox(height: 14),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.0, end: todos.isEmpty ? 0.0 : done / todos.length),
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : RpMotion.slow,
+              curve: RpMotion.ease,
+              builder: (context, value, child) => RpProgressBar(value: value, colors: [p.ok, p.primary], height: 7),
+            ),
+          ])),
         const SizedBox(height: RpSpace.s3),
         AppCard(
           child: Column(children: [
-            TextField(controller: c, decoration: InputDecoration(hintText: context.tr('کار جدید…', 'New task…'))),
+            TextField(controller: c, decoration: InputDecoration(prefixIcon: Icon(LucideIcons.pencil, color: p.primary, size: 18), hintText: context.tr('کار جدید…', 'New task…'))),
             const SizedBox(height: RpSpace.s2),
-            Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Wrap(alignment: WrapAlignment.spaceBetween, spacing: 6, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12), minimumSize: const Size(0, 40)),
                 onPressed: () async {
                   final v = await pickDateTime(context, due);
                   if (v != null) setState(() => due = v);
@@ -124,8 +136,14 @@ class _TodoScreenState extends State<TodoScreen> {
         if (sorted.isEmpty)
           AppCard(child: Text(context.tr('هیچ کاری برای امروز نیست. یک کار جدید اضافه کن! ✅', 'No tasks for today. Add a new one! ✅'), style: rpText(RpType.body, weight: 500, color: p.muted)))
         else
-          for (final t in sorted.take(shown))
-            _TodoCard(todo: t, nowMs: nowMs, actions: actions, notifier: notifier),
+          for (int i = 0; i < sorted.length && i < shown; i++) ...[
+            if (i == 0 || i == sorted.length - done)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
+                child: Text(sorted[i]['done'] == true ? context.tr('تکمیل‌شده‌ها', 'Completed') : context.tr('برنامهٔ امروز', 'Today’s list'), style: rpText(RpType.bodyL, weight: 800, color: p.text)),
+              ),
+            _TodoCard(todo: sorted[i], nowMs: nowMs, actions: actions, notifier: notifier),
+          ],
         if (sorted.length > shown)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -148,8 +166,8 @@ class _Count extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: RpSpace.s3),
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(RpRadius.md)),
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(color: bg.withValues(alpha: .62), borderRadius: BorderRadius.circular(RpRadius.md)),
           child: Column(children: [
             Text(v, style: rpText(RpType.title, weight: 800, color: fg)),
             Text(label, style: rpText(RpType.caption, weight: 600, color: context.rp.muted)),
@@ -178,7 +196,7 @@ class _TodoCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: RpSpace.s3),
       child: AppCard(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             GestureDetector(
@@ -199,7 +217,7 @@ class _TodoCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: RpSpace.s3),
+            const SizedBox(width: RpSpace.s2),
             Expanded(
               child: Text('${t['title']}', style: rpText(RpType.body, weight: 700, color: done ? p.muted : p.text).copyWith(decoration: done ? TextDecoration.lineThrough : null)),
             ),
