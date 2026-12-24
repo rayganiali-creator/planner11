@@ -14,6 +14,7 @@ import '../../data/app_store.dart';
 import '../../data/notifier.dart';
 import '../../data/todo_ops.dart';
 import '../../ui/tokens.dart';
+import '../../ui/day_status.dart';
 import '../../ui/widgets.dart';
 
 const _faWd = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
@@ -133,8 +134,10 @@ class _TodoScreenState extends State<TodoScreen> {
           ]),
         ),
         const SizedBox(height: RpSpace.s3),
+        if (done > 0 && done == todos.length)
+          DayStatus(context.tr('همهٔ کارها انجام شد!', 'All caught up!'), context.tr('برای امروز کاری باقی نمونده.', 'Nothing left on today’s list.'), complete: true),
         if (sorted.isEmpty)
-          AppCard(child: Text(context.tr('هیچ کاری برای امروز نیست. یک کار جدید اضافه کن! ✅', 'No tasks for today. Add a new one! ✅'), style: rpText(RpType.body, weight: 500, color: p.muted)))
+          DayStatus(context.tr('امروزت خالیه', 'A clear day'), context.tr('برای شروع، اولین کار رو بالا بنویس.', 'Add your first task above.'))
         else
           for (int i = 0; i < sorted.length && i < shown; i++) ...[
             if (i == 0 || i == sorted.length - done)

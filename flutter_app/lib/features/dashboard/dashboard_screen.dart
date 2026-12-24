@@ -59,6 +59,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final now = actions.today;
     final iso = dateToISO(startOfDay(now));
     final stats = dayStats(st, iso);
+    final complete = stats.total > 0 && stats.success == stats.total;
+    final next = stats.unset == 0 ? null : applicableHabitsForISO(st, iso)
+        .where((h) => habitSuccessOnISO(st, h, iso) == null).firstOrNull;
     final pct = stats.total == 0 ? 0.0 : stats.success / stats.total;
     return ListView(
       padding: EdgeInsets.fromLTRB(RpSpace.s4, RpSpace.s3, RpSpace.s4, rpBottomPad(context)),
@@ -91,12 +94,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(context.tr('پیشرفت امروز', "Today's progress"), style: rpText(RpType.body, weight: 600, color: Colors.white)),
+                    Text(complete ? context.tr('آفرین، به هدفت رسیدی!', 'Great work today!') : context.tr('پیشرفت امروز', "Today's progress"), style: rpText(RpType.body, weight: 600, color: Colors.white)),
                     const SizedBox(height: 6),
                     Text(
-                      context.tr('${context.n(stats.success)} از ${context.n(stats.total)} عادت انجام شد', '${stats.success} of ${stats.total} habits done'),
+                      stats.total == 0 ? context.tr('برای امروز عادتی نداری', 'No habits due today') :
+                          context.tr('${context.n(stats.success)} از ${context.n(stats.total)} عادت انجام شد', '${stats.success} of ${stats.total} habits done'),
                       style: rpText(RpType.titleL, weight: 800, color: Colors.white),
                     ),
+                    if (next != null) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(color: Colors.black.withValues(alpha: .22), borderRadius: BorderRadius.circular(12)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(LucideIcons.target, size: 14, color: Color(0xFF8BFFE0)),
+                          const SizedBox(width: 6),
+                          Flexible(child: Text(context.tr('بعدی: ${next['name']}', 'Next: ${next['name']}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: rpText(RpType.label, weight: 600, color: Colors.white))),
+                        ]),
+                      ),
+                    ],
                   ]),
                 ),
                 const SizedBox(width: 12),
@@ -109,7 +125,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     size: 82,
                     color: const Color(0xFF8BFFE0),
                     track: Colors.white24,
-                    center: FittedBox(child: Text(context.n('${(pct * 100).round()}%'), style: rpText(RpType.titleL, weight: 800, color: Colors.white))),
+                    center: stats.total == 0 ? const Icon(LucideIcons.sun, color: Colors.white, size: 30) : FittedBox(child: Text(context.n('${(pct * 100).round()}%'), style: rpText(RpType.titleL, weight: 800, color: Colors.white))),
                   ),
                 ),
               ]),
@@ -355,6 +371,11 @@ class _DawnLandscape extends CustomPainter {
         canvas.drawPath(Path()..moveTo(x.toDouble(), top)..lineTo(x - r, top + height * .58)..lineTo(x + r, top + height * .58)..close(), paint);
       }
     }
+    // Small sailboat crosses the lake as the daily ratio increases.
+    canvas.translate(126 + progress * 70, 44);
+    canvas.drawPath(Path()..moveTo(-10,0)..lineTo(10,0)..lineTo(6,3)..lineTo(-6,3)..close(), paint..color=const Color(0xFF20194C));
+    canvas.drawPath(Path()..moveTo(-1,-17)..lineTo(-1,-2)..lineTo(-9,-2)..close(), paint..color=const Color(0xFFFFF9EA));
+    canvas.drawPath(Path()..moveTo(0,-14)..lineTo(8,-2)..lineTo(0,-2)..close(), paint..color=const Color(0xFFFFBB70));
     canvas.restore();
   }
 

@@ -20,6 +20,7 @@ import '../../data/actions.dart';
 import '../../data/app_store.dart';
 import '../../data/habit_ops.dart';
 import '../../ui/tokens.dart';
+import '../../ui/day_status.dart';
 import '../onboarding/onboarding.dart';
 import '../../ui/priority_dot.dart';
 import '../../ui/widgets.dart';
@@ -61,7 +62,8 @@ class HabitsScreen extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: RpSpace.s3),
-        if (habits.isEmpty) AppCard(child: Text(context.tr('هنوز عادتی ندارید. با «عادت جدید» یکی بسازید.', 'No habits yet. Create one with “New habit”.'), style: rpText(RpType.body, weight: 500, color: p.muted))),
+        if (habits.isEmpty)
+          DayStatus(context.tr('از یک عادت کوچک شروع کن', 'Start with one small habit'), context.tr('روی «عادت جدید» بزن و اولین عادتت رو بساز.', 'Tap New habit to set up your first routine.')),
         if (habits.isNotEmpty) ...[
           _WeekStrip(state: st, now: now),
           const SizedBox(height: 12),
